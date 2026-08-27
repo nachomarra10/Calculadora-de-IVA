@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <meta name="theme-color" content="#f7f7fb">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Calculadora IVA">
+
+  <link rel="manifest" href="manifest.json">
+
+  <title>Calculadora IVA</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f7f7fb;
+      color: #1f2937;
+      min-height: 100vh;
+      padding:
+        calc(24px + env(safe-area-inset-top))
+        18px
+        calc(30px + env(safe-area-inset-bottom));
+    }
+
+    .contenedor {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .titulo {
+      margin-bottom: 24px;
+    }
+
+    .titulo h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+    }
+
+    .titulo p {
+      margin: 7px 0 0;
+      color: #6b7280;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .tarjeta {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.05);
+    }
+
+    .tarjeta h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+    }
+
+    .descripcion {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+      margin-bottom: 8px;
+    }
+
+    .campo {
+      display: flex;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 15px;
+      padding: 0 14px;
+      transition: 0.2s;
+    }
+
+    .campo:focus-within {
+      border-color: #111827;
+      box-shadow: 0 0 0 3px rgba(17,24,39,0.08);
+    }
+
+    .simbolo {
+      font-size: 20px;
+      color: #6b7280;
+      margin-right: 6px;
+    }
+
+    input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 22px;
+      padding: 16px 0;
+      color: #111827;
+    }
+
+    .resultados {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .resultado {
+      background: #f3f4f6;
+      border-radius: 15px;
+      padding: 15px;
+      min-width: 0;
+    }
+
+    .resultado .etiqueta {
+      color: #6b7280;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .resultado .valor {
+      font-size: 21px;
+      font-weight: 750;
+      word-break: break-word;
+    }
+
+    .destacado {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .destacado .etiqueta {
+      color: #d1d5db;
+    }
+
+    .boton {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .boton:active {
+      transform: scale(0.98);
+    }
+
+    .pie {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 420px) {
+      .resultados {
+        grid-template-columns: 1fr;
+      }
+
+      .titulo h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="contenedor">
+
+    <div class="titulo">
+      <h1>Calculadora de IVA</h1>
+      <p>Calculá IVA 22% o desglosá un monto que ya lo tenga incluido.</p>
+    </div>
+
+    <section class="tarjeta">
+      <h2>Monto sin IVA</h2>
+
+      <div class="descripcion">
+        Ingresá el importe neto.
+      </div>
+
+      <label for="sinIva">Importe sin IVA</label>
+
+      <div class="campo">
+        <span class="simbolo">$</span>
+        <input
+          id="sinIva"
+          type="text"
+          inputmode="decimal"
+          placeholder="0,00"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="resultados">
+        <div class="resultado">
+          <div class="etiqueta">IVA 22%</div>
+          <div class="valor" id="ivaCalculado">$ 0,00</div>
+        </div>
+
+        <div class="resultado destacado">
+          <div class="etiqueta">Total con IVA</div>
+          <div class="valor" id="totalConIva">$ 0,00</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>IVA incluido</h2>
+
+      <div class="descripcion">
+        Ingresá un importe que ya tenga IVA incluido.
+      </div>
+
+      <label for="conIva">Importe total</label>
+
+      <div class="campo">
+        <span class="simbolo">$</span>
+        <input
+          id="conIva"
+          type="text"
+          inputmode="decimal"
+          placeholder="0,00"
+          autocomplete="off"
+        >
+      </div>
+
+      <div class="resultados">
+        <div class="resultado">
+          <div class="etiqueta">Monto sin IVA</div>
+          <div class="valor" id="netoDesglosado">$ 0,00</div>
+        </div>
+
+        <div class="resultado">
+          <div class="etiqueta">IVA incluido</div>
+          <div class="valor" id="ivaDesglosado">$ 0,00</div>
+        </div>
+      </div>
+    </section>
+
+    <button class="boton" id="limpiar">
+      Limpiar calculadora
+    </button>
+
+    <div class="pie">
+      IVA calculado al 22%
+    </div>
+
+  </main>
+
+  <script>
+    const IVA = 0.22;
+
+    const sinIva = document.getElementById("sinIva");
+    const conIva = document.getElementById("conIva");
+
+    const ivaCalculado = document.getElementById("ivaCalculado");
+    const totalConIva = document.getElementById("totalConIva");
+
+    const netoDesglosado = document.getElementById("netoDesglosado");
+    const ivaDesglosado = document.getElementById("ivaDesglosado");
+
+    const limpiar = document.getElementById("limpiar");
+
+    function convertirNumero(valor) {
+      let texto = String(valor).trim();
+
+      if (!texto) {
+        return 0;
+      }
+
+      texto = texto.replace(/\s/g, "");
+
+      if (texto.includes(",") && texto.includes(".")) {
+        if (texto.lastIndexOf(",") > texto.lastIndexOf(".")) {
+          texto = texto.replace(/\./g, "");
+          texto = texto.replace(",", ".");
+        } else {
+          texto = texto.replace(/,/g, "");
+        }
+      } else if (texto.includes(",")) {
+        texto = texto.replace(",", ".");
+      }
+
+      texto = texto.replace(/[^0-9.-]/g, "");
+
+      const numero = Number(texto);
+
+      if (!Number.isFinite(numero) || numero < 0) {
+        return 0;
+      }
+
+      return numero;
+    }
+
+    function formatoPesos(numero) {
+      return "$ " + numero.toLocaleString("es-UY", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function calcularDesdeSinIVA() {
+      const neto = convertirNumero(sinIva.value);
+
+      const iva = neto * IVA;
+      const total = neto + iva;
+
+      ivaCalculado.textContent = formatoPesos(iva);
+      totalConIva.textContent = formatoPesos(total);
+    }
+
+    function calcularDesdeConIVA() {
+      const total = convertirNumero(conIva.value);
+
+      const neto = total / (1 + IVA);
+      const iva = total - neto;
+
+      netoDesglosado.textContent = formatoPesos(neto);
+      ivaDesglosado.textContent = formatoPesos(iva);
+    }
+
+    sinIva.addEventListener("input", calcularDesdeSinIVA);
+    conIva.addEventListener("input", calcularDesdeConIVA);
+
+    limpiar.addEventListener("click", function() {
+      sinIva.value = "";
+      conIva.value = "";
+
+      calcularDesdeSinIVA();
+      calcularDesdeConIVA();
+
+      sinIva.focus();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js");
+      });
+    }
+  </script>
+
+</body>
+</html>
